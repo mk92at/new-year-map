@@ -43,11 +43,13 @@ const Sound = (() => {
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss; s.loop = true; f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(from, at); f.frequency.exponentialRampToValueAtTime(to, at + len);
     g.gain.setValueAtTime(rise ? .0008 : vol, at); g.gain.exponentialRampToValueAtTime(rise ? vol : .0008, at + len); s.connect(f); f.connect(g); g.connect(out); s.start(at); s.stop(at + len);
   }
-  function countdown(out, T) {           // 30 s over a C pedal that resolves to F on midnight
-    const arp = [60, 64, 67, 70, 72, 70, 67, 64];
-    for (let i = 0; i < 120; i++) { const s = -30 + i * .25, k = (s + 30) / 30; if (i % 2 === 0) note(out, T + s, .2, 36, .22 + .2 * k, 'sawtooth', 240 + 500 * k); if (s >= -22) note(out, T + s, .16, arp[i % 8] + (s >= -12 ? 12 : 0), .03 + .07 * k, 'square', 700 + 2600 * k); }
-    [60, 62, 64, 65, 67, 69, 70, 72, 74, 76].forEach((n, i) => { note(out, T - 10 + i, .5, n + 12, .16 + i * .012, 'triangle'); note(out, T - 10 + i, .3, n, .12, 'sawtooth', 1800); });
-    noise(out, T - 4, 4, 300, 6000, .22, true);
+  function countdown(out, T) {           // 30 calm seconds: one chord every five, one soft note per second, then a scale up to F on midnight
+    const chords = [[41, 57, 60, 65], [38, 57, 62, 65], [34, 58, 62, 65], [43, 58, 62, 67], [36, 58, 60, 64], [36, 58, 64, 67]], bells = [65, 69, 72, 69, 65, 62, 65, 69, 65, 62, 58, 62, 65, 70, 65, 62, 67, 70, 67, 62];
+    const pad = (c, at, len, k) => { note(out, at, len, c[0], .07 + .19 * k); note(out, at, len, c[0] + 12, .03 + .07 * k); for (const n of c.slice(1)) note(out, at, len, n, .014 + .036 * k, 'sawtooth', 700 + 400 * k); };
+    chords.forEach((c, i) => pad(c, T - 30 + i * 5, i < 5 ? 7.4 : 4, i / 6)); pad(chords[5], T - 2.5, 2.6, 1);      // each chord fades while the next one enters
+    bells.forEach((n, i) => { note(out, T - 30 + i, .9, n, .06 + .04 * i / 20); });
+    [60, 62, 64, 65, 67, 69, 70, 72, 74, 76].forEach((n, i) => { note(out, T - 10 + i, .85, n, .12 + i * .008); note(out, T - 10 + i, .85, n - 12, .05); });
+    noise(out, T - 3, 3, 300, 2500, .07, true);
     noise(out, T, 2.6, 5000, 500, .5, false); for (const n of [29, 41, 53, 60, 65, 69, 72, 77]) note(out, T, 2.2, n, n < 50 ? .26 : .1, n < 50 ? 'triangle' : 'sawtooth', 2600);
   }
   /* Melody in F: [note, beats]. Verse, chorus, chorus. */
