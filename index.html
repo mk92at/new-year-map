@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New Year Map: where is it midnight right now?</title>
+<meta name="description" content="A live world map of New Year's Eve. See where the new year has arrived, count down to the next midnight and to your own.">
+<meta property="og:title" content="New Year Map">
+<meta property="og:description" content="Watch midnight travel around the world, with a countdown to every New Year and to your own.">
+<meta property="og:image" content="preview.png">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23fc0'/><path d='M8 3v5l3 2' stroke='%23111' stroke-width='2' fill='none'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div id="clock"><b></b><span></span></div>
+  <div id="next"><span></span><b></b></div>
+  <nav>
+    <button id="b-sound"></button><button id="b-cam"></button><button id="b-place"></button><button id="b-full"></button><button id="b-lang"></button>
+  </nav>
+</header>
+<main>
+  <section id="map" aria-label="World map">
+    <div id="hours" aria-hidden="true"></div>
+    <div id="frame"><svg viewBox="-169 -78 360 135" aria-hidden="true"></svg><div id="pins"></div><i id="pointer" hidden></i><div id="years" hidden><span></span><span></span></div></div>
+    <p id="sing" hidden><b></b><span></span></p>
+  </section>
+  <aside>
+    <section id="cam" hidden><div class="row"><h2></h2><button id="c-close"></button></div><div class="film"></div></section>
+    <section id="mine"><h2></h2><b></b><p></p></section>
+    <section id="zones"></section>
+    <section id="share"><b></b><p></p></section>
+    <div id="tube" hidden></div>
+    <button id="b-try"></button>
+  </aside>
+</main>
+<footer><p></p></footer>
+<div id="big" hidden aria-hidden="true"></div>
+<canvas id="confetti"></canvas>
+<p id="note" role="status" hidden></p>
+<dialog id="d-place"><form method="dialog"><h2></h2><input id="q" type="search" autocomplete="off"><ul id="hits"></ul><button class="close"></button></form></dialog>
+<dialog id="d-cam"><form method="dialog"><h2></h2><p class="lead"></p><ul id="cams"></ul>
+  <fieldset><legend data-i="addCam"></legend><input id="c-url" type="url" autocomplete="off"><input id="c-name" type="text" maxlength="60" autocomplete="off"><p class="error" role="alert"></p><button type="button" id="c-add"></button></fieldset>
+  <button class="close"></button></form></dialog>
+<dialog id="d-sound"><form method="dialog">
+  <h2></h2><p class="lead"></p>
+  <label class="row"><span data-i="ring"></span><select id="s-ring"><option value="hours"></option><option value="all"></option><option value="mine"></option></select></label>
+  <fieldset><legend data-i="before"></legend>
+    <label><input type="radio" name="before" value="built"><span data-i="builtBefore"></span></label>
+    <label><input type="radio" name="before" value="file"><span data-i="ownFile"></span></label>
+    <div class="sub"><input type="file" id="f-before" accept="audio/*"><p class="file"></p><label class="row"><span data-i="zeroAt"></span><input id="s-zero" type="text" inputmode="decimal" placeholder="3:12"></label></div>
+  </fieldset>
+  <fieldset><legend data-i="after"></legend>
+    <label><input type="radio" name="after" value="built"><span data-i="builtAfter"></span></label>
+    <label><input type="radio" name="after" value="file"><span data-i="ownFile"></span></label>
+    <div class="sub"><input type="file" id="f-after" accept="audio/*"><p class="file"></p></div>
+    <label><input type="radio" name="after" value="tube"><span data-i="tube"></span></label>
+    <div class="sub"><input id="s-tube" type="url" placeholder="https://www.youtube.com/watch?v=…"><p data-i="tubeNote"></p></div>
+  </fieldset>
+  <label class="row"><span data-i="volume"></span><input id="s-vol" type="range" min="0" max="1" step=".05"></label>
+  <p class="error" role="alert"></p>
+  <div class="row"><button type="button" id="b-test"></button><button class="close" id="b-on"></button></div>
+</form></dialog>
+<script src="i18n.js"></script>
+<script src="sound.js"></script>
+<script src="app.js"></script>
+<script src="cams.js"></script>
+</body>
+</html>
