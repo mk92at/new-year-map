@@ -34,6 +34,9 @@ def tone(_):
         s.set_input_files("#f-before", {"name": "song.wav", "mimeType": "audio/wav", "buffer": w.getvalue()}); s.wait_for_timeout(700); s.fill("#s-zero", "2:00"); s.keyboard.press("Tab"); s.click("#b-on"); s.wait_for_timeout(300); ok("rejects a second beyond the end", "3:12" in s.inner_text("#d-sound .error")); s.fill("#s-zero", "0:45"); s.keyboard.press("Tab"); s.wait_for_timeout(100); s.click("#b-on"); s.wait_for_function("Sound.on"); ok("own file sets the lead", s.evaluate("Sound.lead()") == 45); s.evaluate("shift += steps.find(x => x.utc === 0).t - now() - 20000"); s.wait_for_timeout(500); d = s.evaluate("Sound.state().plan.in - (steps.find(x => x.utc === 0).t - now()) / 1000"); ok("own file lands on midnight, joined late", abs(d) < .06, f"{d*1000:.0f} ms")
         s.reload(); s.wait_for_selector("body[data-ready]"); s.wait_for_timeout(300); ok("file survives a reload", s.evaluate("Sound.ready.then(() => Sound.names.before)") == "song.wav")
         ok("YouTube links", s.evaluate("['https://www.youtube.com/watch?v=abcdefghijk&t=3', 'https://youtu.be/abcdefghijk', 'https://example.com/x'].map(u => { Sound.cfg.tube = u; return Sound.tubeId(); })") == ["abcdefghijk", "abcdefghijk", ""]); ok("no errors (sound)", not s.errors, s.errors); b.close()
+def language(_):
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel="chrome"); s = b.new_context(locale="de-AT", timezone_id="Europe/Vienna").new_page(); s.goto(url); s.wait_for_selector("body[data-ready]"); a = s.inner_text("#mine h2"); s.click("#b-lang"); s.reload(); s.wait_for_selector("body[data-ready]"); ok("English by default, a chosen language is kept", a == "Midnight in Vienna" and s.inner_text("#mine h2") == "Mitternacht in Wien", a); b.close()
 def webcams(_):
     with sync_playwright() as p:
         b, s = page(p); seen = []; s.on("request", lambda r: "127.0.0.1" in r.url or seen.append(r.url)); s.route("**/*youtube*/**", lambda r: r.fulfill(body="<p>player</p>", content_type="text/html"))
@@ -56,5 +59,5 @@ def layout(_):
             for l in ("en", "de"):
                 r = s.evaluate("""l => { lang = l; labels(); const o = []; for (const x of steps) for (const d of [-1800, 40]) { shift = x.t + d * SEC - Date.now(); drawn = ''; draw(); if (document.documentElement.scrollWidth > innerWidth) o.push([l, innerWidth, x.utc, d, 'wide']); const a = [...document.querySelectorAll('#pins b')].map(e => e.getBoundingClientRect()); if (a.some(q => q.left < 0 || q.right > innerWidth)) o.push([l, innerWidth, x.utc, d, 'pin']); if (a[1] && a[0].left < a[1].right && a[0].right > a[1].left && a[0].top < a[1].bottom && a[0].bottom > a[1].top) o.push([l, innerWidth, x.utc, d, 'pins overlap']); } return o; }""", l); bad += r
         ok("layout: 8 sizes, 2 languages, 74 moments", not bad, (len(bad), bad[:6])); b.close()
-with ThreadPoolExecutor(3) as e: list(e.map(lambda f: f(0), [tone, places, layout, webcams, run, rendered, data]))
+with ThreadPoolExecutor(3) as e: list(e.map(lambda f: f(0), [tone, places, layout, webcams, language, run, rendered, data]))
 print(sum(res), "of", len(res), "passed"); sys.exit(not all(res))

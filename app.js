@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), SEC = 1000, MIN = 60 * SEC, HOUR = 60 
 const el = (tag, parent, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; parent?.append(e); return e; };
 const put = (e, v) => { if (e.textContent !== v) e.textContent = v; }, attr = (e, k, v) => { if (e.getAttribute(k) !== v) e.setAttribute(k, v); };
 const remember = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }, recall = k => { try { return localStorage.getItem(k); } catch { return null; } };
-let lang = params.get('lang') || recall('lang') || (navigator.language?.startsWith('de') ? 'de' : 'en'); if (!TEXT[lang]) lang = 'en';
+let lang = params.get('lang') || recall('lang') || 'en'; if (!TEXT[lang]) lang = 'en';
 const T = (k, v = {}) => TEXT[lang][k].replace(/\{(\w+)\}/g, (_, x) => v[x]);
 let shift = params.get('t') ? Date.parse(params.get('t')) - Date.now() : 0, preview = !!shift; if (Number.isNaN(shift)) shift = 0, preview = false;
 const now = () => Date.now() + shift;
